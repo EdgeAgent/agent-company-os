@@ -20,6 +20,8 @@ EMPTY_STATE: dict = {
     "actions": [],        # every proposed action, see gate.Action shape
     "ledger": [],         # CFO view: {day, kind, amount, note}
     "executed_log": [],   # audit trail of what actually went live
+    "observations": [],   # real-world inputs seen by adapters (SquaresUp wiring)
+    "coverage": {},       # per-day coverage notes: what was/wasn't monitored
 }
 
 
@@ -30,6 +32,8 @@ class State:
             self.data: dict = json.loads(self.path.read_text())
         else:
             self.data = json.loads(json.dumps(EMPTY_STATE))  # deep copy
+        for key, default in EMPTY_STATE.items():
+            self.data.setdefault(key, json.loads(json.dumps(default)))
 
     def save(self) -> None:
         self.path.write_text(json.dumps(self.data, indent=2) + "\n")

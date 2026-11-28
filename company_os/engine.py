@@ -1,10 +1,22 @@
-"""The simulated day: CEO sets goals → departments propose work → gate queues it."""
+"""The operating day, in two modes.
+
+Demo mode (:func:`run_day`): CEO sets goals → departments propose work on
+simulated data → gate queues it.
+
+SquaresUp mode (:func:`run_squaresup_day`, Phase 1 of the wiring plan):
+read-only adapters collect REAL observations → the C-suite drafts from
+them through the same gate → brief. Execution still only writes the audit
+log; nothing posts or sends.
+"""
 
 from __future__ import annotations
 
-from . import gate
+import time
+
+from . import adapters as adapters_mod
+from . import gate, squaresup_agents
 from .agents import CEO, all_departments
-from .llm import LLM, StubLLM
+from .llm import LLM, HttpLLM, LLMError, StubLLM, get_default_llm
 from .state import State
 
 
@@ -18,6 +30,78 @@ def run_day(state: State, llm: LLM | None = None) -> dict:
         proposed.extend(dept.work(state))
     state.save()
     return {"day": state.data["day"], "goals": goals, "proposed": proposed}
+
+
+def run_squaresup_day(
+    state: State,
+    llm: LLM | None = None,
+    fb=None,
+    d1=None,
+    gmail=None,
+    now: int | None = None,
+) -> dict:
+    """One real SquaresUp day: monitor → flag → draft → queue → brief.
+
+    Adapters are injectable (tests pass fixture-backed ones). With no
+    adapters passed, the live connector adapters are built. A configured
+    real LLM that fails its probe falls back to the stub — and the brief
+    says so; drafts are never silently fake.
+    """
+    now = int(now if now is not None else time.time())
+    if llm is None:
+        llm, llm_label = get_default_llm()
+    else:
+        llm_label = type(llm).__name__
+    notes: list[str] = []
+    if isinstance(llm, HttpLLM):
+        try:
+            llm.complete("Reply with: ok")
+        except LLMError as exc:
+            notes.append(f"Real LLM unreachable ({exc}) — fell back to the stub; draft bodies are placeholders.")
+            llm, llm_label = StubLLM(), "stub (real LLM route configured but unreachable)"
+
+    fb = fb or adapters_mod.FacebookAdapter()
+    d1 = d1 or adapters_mod.D1Adapter()
+    gmail = gmail or adapters_mod.GmailAdapter()
+
+    state.data["day"] += 1
+    day = state.data["day"]
+
+    collected, adapter_errors = adapters_mod.collect_all(fb, d1, gmail, now)
+    seen = {o["key"] for o in state.data["observations"]}
+    new_observations = []
+    for obs in collected:
+        if obs["key"] not in seen:
+            obs = {**obs, "day_seen": day}
+            state.data["observations"].append(obs)
+            new_observations.append(obs)
+            seen.add(obs["key"])
+
+    goals = squaresup_agents.ceo_goals(state, state.data["observations"])
+    proposed = []
+    post = squaresup_agents.cmo_daily_post(state, llm, llm_label)
+    if post is not None:
+        proposed.append(post)
+    proposed.extend(squaresup_agents.cro_work(state, llm, new_observations))
+    proposed.extend(squaresup_agents.coo_work(state, llm, new_observations))
+    proposed.extend(squaresup_agents.cfo_work(state, new_observations))
+
+    state.data["coverage"][str(day)] = {
+        "page_inbox": "not covered",
+        "adapter_errors": adapter_errors,
+        "notes": notes,
+        "llm": llm_label,
+        "new_observations": len(new_observations),
+    }
+    state.save()
+    return {
+        "day": day,
+        "goals": goals,
+        "proposed": proposed,
+        "new_observations": new_observations,
+        "adapter_errors": adapter_errors,
+        "llm": llm_label,
+    }
 
 
 def execute_approved(state: State) -> list[dict]:

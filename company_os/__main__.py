@@ -1,6 +1,7 @@
 """CLI for Agent Company OS.
 
-    python -m company_os run-day          # CEO + departments propose a day of work
+    python -m company_os run-day          # CEO + departments propose a day of work (demo data)
+    python -m company_os run-squaresup    # one REAL SquaresUp day: monitor → draft → queue
     python -m company_os approvals        # list the approval queue
     python -m company_os approve a001     # approve one item  (or: approve --all)
     python -m company_os reject a001      # reject one item
@@ -23,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--state", default=None, help="path to the state JSON file")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run-day")
+    sub.add_parser("run-squaresup")
     sub.add_parser("approvals")
     sub.add_parser("brief")
     sub.add_parser("execute")
@@ -43,6 +45,16 @@ def main(argv: list[str] | None = None) -> int:
             for a in summary["proposed"]:
                 print(f"  [{a['id']}] ({a['department']}) {a['title']}")
             print("\nNothing has gone live. Review with `approvals`, then `approve` / `reject`.")
+        elif args.cmd == "run-squaresup":
+            summary = engine.run_squaresup_day(state)
+            print(f"SquaresUp day {summary['day']} complete. Draft engine: {summary['llm']}.")
+            print(f"{len(summary['new_observations'])} new real observation(s) from Facebook, D1 and Gmail.")
+            for err in summary["adapter_errors"]:
+                print(f"  ⚠ adapter error: {err}")
+            print(f"{len(summary['proposed'])} action(s) proposed and queued for your approval:")
+            for a in summary["proposed"]:
+                print(f"  [{a['id']}] ({a['department']}) {a['title']}")
+            print("\nNothing has been posted or sent. Execution is audit-log-only in Phase 1.")
         elif args.cmd == "approvals":
             pending = state.actions_with_status("pending")
             if not pending:

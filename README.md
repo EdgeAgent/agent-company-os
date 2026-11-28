@@ -1,7 +1,13 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Agent Company OS — Business in a Box: C-Suite" width="100%">
+</p>
+
 # Agent Company OS
 
+<img align="right" src="assets/icon.png" alt="Agent Company OS icon" width="110">
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-26%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![Approval Gate](https://img.shields.io/badge/approval%20gate-enforced%20in%20code-red)
 ![Status](https://img.shields.io/badge/status-demo%20mode-orange)
@@ -85,7 +91,7 @@ pip install pytest
 python3 -m pytest
 ```
 
-14 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all five charters load; a persona's sign-off shapes its department's drafts), and the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim).
+26 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all five charters load; a persona's sign-off shapes its department's drafts), the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim), and the SquaresUp wiring (adapter parsers, protected-fact checks on CMO drafts, guarantee discipline, full-day queue integration, observation dedupe, and the brief's coverage line).
 
 ## The C-Suite (personas)
 
@@ -146,6 +152,10 @@ Implement the `LLM` protocol from `company_os/llm.py` (one method: `complete(pro
 
 ```
 MANIFESTO.md            shared rules every agent operates under
+assets/
+  banner.png            README banner (1280x320)
+  icon.png              logo mark (1024x1024)
+  social-preview.png    GitHub social preview image (1280x640)
 company_os/
   __main__.py           CLI: run-day / approvals / approve / reject / execute / brief
   engine.py             the simulated day (the daily SOP) + execute-approved
@@ -156,10 +166,16 @@ company_os/
   brief.py              morning one-page brief renderer
   state.py              single-file JSON state store
   llm.py                LLM protocol + offline StubLLM
+  squaresup.py          SquaresUp config: protected facts, real policies
+  adapters.py           read-only adapters: Facebook, D1, Gmail
+  squaresup_agents.py   the C-suite running the SquaresUp programme
+docs/
+  squaresup-wiring-plan.md  the one-gate wiring plan + Kevin's decision
 tests/
   test_gate.py            gate enforcement tests
   test_brief.py           brief generator tests
   test_personas_hormozi.py  persona + Hormozi engine tests
+  test_squaresup.py       SquaresUp wiring tests
 ```
 
 ## License
