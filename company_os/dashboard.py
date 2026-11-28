@@ -1,6 +1,6 @@
 """The Dashboard — the "Company Brain" one-pager.
 
-One screen, the whole company: the five executives and what they're
+One screen, the whole company: the six executives and what they're
 working on, the approval-gate queue read straight from gate state, the
 morning brief, the Scoreboard / Proof Vault numbers, and the real
 SquaresUp programme numbers the adapters collected.
@@ -36,7 +36,7 @@ from .state import State
 
 DEFAULT_DASHBOARD_PATH = Path(__file__).resolve().parent.parent / "dashboard" / "index.html"
 
-ROLES = ("CEO", "CMO", "CRO", "COO", "CFO")
+ROLES = ("CEO", "CMO", "CRO", "COO", "CFO", "ENG")
 
 _CSS = """
 :root{

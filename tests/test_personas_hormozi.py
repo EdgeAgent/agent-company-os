@@ -10,10 +10,27 @@ from company_os.personas import PERSONAS, get_persona
 from company_os.state import State
 
 
-def test_all_five_personas_exist_with_charters():
-    assert set(PERSONAS) == {"CEO", "CMO", "CRO", "COO", "CFO"}
+def test_all_six_personas_exist_with_charters():
+    assert set(PERSONAS) == {"CEO", "CMO", "CRO", "COO", "CFO", "ENG"}
     for persona in PERSONAS.values():
         assert persona.name and persona.voice and persona.optimises_for and persona.never_does
+        assert persona.principles, f"{persona.role} is missing its operating principles"
+
+
+def test_charter_principles_are_baked_in():
+    # Founder-archetype operating principles, in our own words — the
+    # charters carry the thinking, never a real person's name or likeness.
+    assert "Saying no" in PERSONAS["CEO"].principles
+    assert "customer actually feels" in PERSONAS["CEO"].principles
+    assert "Work backwards" in PERSONAS["COO"].principles
+    assert "measurable mechanisms" in PERSONAS["COO"].principles
+    assert "what does it cost, what does it return" in PERSONAS["CFO"].principles
+    assert "bleeds cash" in PERSONAS["CFO"].principles
+    assert "value equation" in PERSONAS["CMO"].principles  # Maya keeps her engine
+    eng = PERSONAS["ENG"]
+    assert eng.name == "Ingrid Voss"
+    assert "first principles" in eng.principles.lower()
+    assert "deleting it" in eng.principles
 
 
 def test_offer_builder_produces_scored_stack():

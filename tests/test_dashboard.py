@@ -23,9 +23,9 @@ def _dashboard(state, **kwargs):
     return build_dashboard(state, **kwargs)
 
 
-def test_dashboard_has_all_sections_and_all_five_executives(tmp_path):
+def test_dashboard_has_all_sections_and_all_six_executives(tmp_path):
     page = _dashboard(State(tmp_path / "state.json"))
-    for name in ("Atlas Reed", "Maya Brooks", "Derek Kane", "Priya Nair", "Tom Okafor"):
+    for name in ("Atlas Reed", "Maya Brooks", "Derek Kane", "Priya Nair", "Tom Okafor", "Ingrid Voss"):
         assert name in page
     for section in ("The Approval Gate", "Today's Morning Brief", "Scoreboard",
                     "Proof Vault", "SquaresUp Programme"):

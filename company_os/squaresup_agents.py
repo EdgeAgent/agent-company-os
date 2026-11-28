@@ -247,6 +247,48 @@ def coo_work(state: State, llm: LLM, new_observations: list[dict]) -> list[dict]
 
 
 # ---------------------------------------------------------------------------
+# Chief Engineer — first-principles review of the programme's own steps
+# ---------------------------------------------------------------------------
+
+PROCESS_TARGETS = [
+    ("manual payment activation",
+     "claim email → owner opens PayPal → owner confirms → owner runs activation by hand",
+     "The owner's minutes are the raw part that costs most here. Deletion candidate: "
+     "the separate 'I've paid' bookkeeping step — the claim already carries the payer email."),
+    ("the daily post pipeline",
+     "collect observations → draft → fact-check → queue → owner approval → manual post",
+     "Deletion candidate: re-collecting observations the adapters already fetched this run."),
+    ("trial-expiry handling",
+     "watch trials → draft nudge → queue → approval → send → watch again for a claim",
+     "Deletion candidate: the second watch — a claim and an expiry are the same event seen twice."),
+    ("support triage",
+     "read hello@ inbox → classify → draft → queue → approval → send",
+     "Deletion candidate: classification as its own step — the draft prompt can classify inline."),
+]
+
+
+def engineer_work(state: State, new_observations: list[dict]) -> list[dict]:
+    """One process review per day, rotating through the programme's steps.
+
+    Deterministic, no LLM: the review is a costing-and-deletion argument
+    written from the step's raw parts, queued at the same gate as
+    everyone else's work.
+    """
+    day = state.data["day"]
+    name, steps, deletion = PROCESS_TARGETS[(day - 1) % len(PROCESS_TARGETS)]
+    detail = (
+        f"First-principles review: {name}.\n"
+        f"Steps today: {steps}.\n"
+        f"{deletion}\n"
+        f"New observations this run: {len(new_observations)} — each one is a raw part "
+        "this process pays to handle; if a step exists only to move an observation "
+        "from one list to another, it is a deletion candidate, not an automation candidate."
+    )
+    return [_propose(state, "ENG", "process_review",
+                     f"Chief Engineer: delete-before-automating review — {name}", detail)]
+
+
+# ---------------------------------------------------------------------------
 # CFO — payment-claim flags + expired-trial list (never auto-activates)
 # ---------------------------------------------------------------------------
 

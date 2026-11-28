@@ -1,4 +1,4 @@
-"""The company: one CEO orchestrator + four departments.
+"""The company: one CEO orchestrator + five departments (incl. the Chief Engineer).
 
 Every agent's output is a *proposal* handed to the approval gate
 (:mod:`company_os.gate`). Agents hold no execution power of their own.
@@ -169,5 +169,42 @@ class CFO(Department):
         return actions
 
 
+PROCESS_STEPS = [
+    ("Daily post drafting", "research angle → draft → fact-check → queue → owner approval → manual post"),
+    ("Trial-expiry nudges", "watch trials → draft nudge → queue → owner approval → manual send"),
+    ("Support triage", "read inbox → classify → draft reply → queue → owner approval → manual send"),
+    ("Payment activation", "claim lands → owner confirms in PayPal → manual activation run"),
+]
+
+
+class ChiefEngineer(Department):
+    """Engineering: first-principles reviews of how the company itself runs.
+
+    The sixth seat (added 2026-11-28). Ingrid doesn't ship product
+    features; she audits the company's own process steps — pricing each
+    one from its raw parts (minutes, messages, compute) and arguing for
+    deletion before automation. Proposals only, like everyone else.
+    """
+
+    name = "ENG"
+
+    def work(self, state: State) -> list[dict]:
+        day = state.data["day"]
+        process, steps = PROCESS_STEPS[(day - 1) % len(PROCESS_STEPS)]
+        detail = (
+            f"First-principles review of: {process}.\n"
+            f"Current steps: {steps}.\n"
+            "Raw-parts costing: price this process from minutes, messages and "
+            "compute up — not from what it has always cost. Then the deletion "
+            "pass: which step can be removed entirely before any of it is "
+            "automated? Automating a step that shouldn't exist is the most "
+            "expensive kind of engineering."
+        )
+        return [
+            self._propose(state, "process_review",
+                          f"Delete-before-automating review: {process}", detail),
+        ]
+
+
 def all_departments(llm: LLM) -> list[Department]:
-    return [CMO(llm), CRO(llm), COO(llm), CFO(llm)]
+    return [CMO(llm), CRO(llm), COO(llm), CFO(llm), ChiefEngineer(llm)]

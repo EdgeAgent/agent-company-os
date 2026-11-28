@@ -7,13 +7,13 @@
 <img align="right" src="assets/icon.png" alt="Agent Company OS icon" width="110">
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-60%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![Approval Gate](https://img.shields.io/badge/approval%20gate-enforced%20in%20code-red)
 ![Status](https://img.shields.io/badge/status-demo%20mode-orange)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**A business-in-a-box C-suite: five AI executives run the day-to-day — and nothing goes live without the owner's yes.**
+**A business-in-a-box C-suite: six AI executives run the day-to-day — and nothing goes live without the owner's yes.**
 
 A viral reel claimed "53 AI agents run a $1M business with zero employees" — then admitted in its own caption that the screens were an *illustrated example, not a product you can install*. This repo is the honest version: a small, runnable operating system for an agent-run company. A CEO sets the goals, four department heads do the work, a Hormozi-school marketing engine builds the offers — and a hard approval gate, enforced in code and proven by tests, decides what actually ships. Demo data is clearly labelled demo data. There is no "$1M" claim anywhere in this repo.
 
@@ -91,11 +91,11 @@ pip install pytest
 python3 -m pytest
 ```
 
-60 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all five charters load; a persona's sign-off shapes its department's drafts), the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim), the SquaresUp wiring (adapter parsers, protected-fact checks on CMO drafts, guarantee discipline, full-day queue integration, observation dedupe, and the brief's coverage line), the CMO upgrades (the Proof Vault rejects uncited claims and invented guarantee language before queueing; the Scoreboard's empty state stays honest and recorded outcomes change Maya's angle and hook picks), and the six-piece blueprint upgrades (context templates never leak into prompts, filled-in context reaches every agent prompt, the skills library loads and rejects malformed files, runs and executions land in the memory log, schedules validate against real commands, and the board's stuck column surfaces claims, fact-check failures, and adapter errors), and the dashboard (all five executives, the real gate queue, the embedded brief, SquaresUp numbers counted from adapter observations, HTML escaping, and honest empty states — zeros shown as zeros).
+71 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all six charters load with their operating principles; a persona's sign-off shapes its department's drafts), the Chief Engineer seat (she proposes first-principles process reviews in both cycles, through the same gate), the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim), the SquaresUp wiring (adapter parsers, protected-fact checks on CMO drafts, guarantee discipline, full-day queue integration, observation dedupe, and the brief's coverage line), the CMO upgrades (the Proof Vault rejects uncited claims and invented guarantee language before queueing; the Scoreboard's empty state stays honest and recorded outcomes change Maya's angle and hook picks), and the six-piece blueprint upgrades (context templates never leak into prompts, filled-in context reaches every agent prompt, the skills library loads and rejects malformed files, runs and executions land in the memory log, schedules validate against real commands, and the board's stuck column surfaces claims, fact-check failures, and adapter errors), and the dashboard (all six executives, the real gate queue, the embedded brief, SquaresUp numbers counted from adapter observations, HTML escaping, and honest empty states — zeros shown as zeros), and the Memory in a Box integration (a full cycle runs on the memory layer with the gate untouched, packs respect their budget, one executive's fact is recallable by another with its source, and a superseded fact returns the correction).
 
 ## The C-Suite (personas)
 
-Each agent has a name, a voice, and a charter — what they optimise for and what they never do. Personas live in `company_os/personas.py` and shape the output: every proposal in the queue is framed and signed in its persona's voice. Shared rules for all five live in [`MANIFESTO.md`](MANIFESTO.md).
+Each agent has a name, a voice, and a charter — what they optimise for and what they never do — plus, since 2026-11-28, a set of **operating principles** baked into the charter: the founder-archetype thinking each seat runs on, written in our own words (taste and focus for the CEO, working-backwards for the COO, three-question money discipline for the CFO, first principles for the Chief Engineer; the CMO keeps her Hormozi engine). Personas live in `company_os/personas.py` and shape the output: every proposal in the queue is framed and signed in its persona's voice. Shared rules for all six live in [`MANIFESTO.md`](MANIFESTO.md).
 
 | Role | Persona | Voice | Optimises for | Never does |
 |---|---|---|---|---|
@@ -104,6 +104,7 @@ Each agent has a name, a voice, and a charter — what they optimise for and wha
 | CRO | **Derek Kane** | Value-first seller; gives before he asks | Booked calls and honest pipeline | Sends an unapproved pitch; pressures or double-spams |
 | COO | **Priya Nair** | Systems thinker; solves it in one reply, logs the fix | Response time under 4h, zero repeat tickets | Closes a ticket with a non-answer; promises unconfirmed dates |
 | CFO | **Tom Okafor** | Plain numbers; anomalies flagged the day they appear | Cash clarity — every dollar accounted for | Moves money or refunds unapproved; smooths over an anomaly |
+| ENG | **Ingrid Voss** | First principles; prices from raw parts up, deletes before automating | Fewer parts, fewer steps, lower true cost | Automates a step that should be deleted; accepts a cost without a parts-up breakdown |
 
 ## The Hormozi Engine (`company_os/hormozi.py`)
 
@@ -132,7 +133,7 @@ The standard blueprint for "AI running a business" has six pieces, in build orde
 |---|---|---|
 | 1 · Context | `context/` + `company_os/context.py` | A folder of plain documents — what you sell, your real prices, your customers, your voice, what needs your OK, your top-10 questions. Ships as a fill-in template; a file still marked TEMPLATE is ignored by the loader, so placeholders never leak into a prompt. Fill one in and every agent prompt is preceded by your facts — read first, by construction. Check it: `python -m company_os context` |
 | 2 · Skills | `skills/` + `company_os/skills.py` | Every job done more than twice, written down once: one Markdown file per job (header + steps). Ships with two worked examples (the CMO's morning post, the COO's one-pass support reply). Malformed files fail loudly. List them: `python -m company_os skills` |
-| 3 · Memory | `company_os/memory_log.py` | An append-only record (`memory.jsonl` beside the state file): every run and every execution lands in it as it happens, and the morning brief carries the latest entries. Tomorrow's company knows what today did. Read it: `python -m company_os memory` |
+| 3 · Memory | `company_os/memory_log.py` + `company_os/memory_box.py` | An append-only record (`memory.jsonl` beside the state file): every run and every execution lands in it as it happens, and the morning brief carries the latest entries. Tomorrow's company knows what today did. Read it: `python -m company_os memory`. **Upgraded 2026-11-28 with Memory in a Box** (the sibling `memory-in-a-box` repo): the Proof Vault's verified claims seed a semantic fact store, every executive prompt is preceded by a context pack inside a 600-token budget, each run writes its facts and episodes back, and a forgetting pass consolidates — measured at 48.8% fewer context tokens than full-store dumps after one day, across all six executives (see `examples/memory_cycle.py` and `tests/test_memory_box_integration.py`). The JSONL stays as the audit story; the gate is untouched — memory informs prompts, it cannot act. |
 | 4 · Tools, with limits | `company_os/gate.py` + `MANIFESTO.md` | The permission limits *are* the architecture: agents can draft anything and execute nothing. Money, contracts, and angry customers wait for the owner — enforced by the single execution choke point, not by a policy doc. |
 | 5 · Schedules | `schedules.json` + `company_os/schedules.py` | The recurring runs (morning run, morning brief, Monday goals, Friday board) in one readable file, validated against the real CLI commands — an entry pointing at a command that doesn't exist fails at load, not at 7:30 AM. Renders ready-to-paste crontab lines: `python -m company_os schedule --crontab` |
 | 6 · A Board | `company_os/board.py` | Done / Waiting for your yes / Stuck — stuck defined narrowly: payment claims only the owner can confirm, drafts that failed the fact check, adapters that failed on the last run. Rejected work isn't stuck; it's dead, by your decision. See it: `python -m company_os board` |
@@ -201,8 +202,8 @@ assets/
 company_os/
   __main__.py           CLI: run-day / run-squaresup / record-outcome / approvals / approve / reject / execute / brief / dashboard / board / context / skills / memory / schedule
   engine.py             the simulated day (the daily SOP) + execute-approved
-  agents.py             CEO + CMO / CRO / COO / CFO
-  personas.py           the five C-suite personas (name, voice, charter)
+  agents.py             CEO + CMO / CRO / COO / CFO / ENG
+  personas.py           the six C-suite personas (name, voice, charter, principles)
   hormozi.py            value equation, offer builder, guarantee builder, lead magnets, hooks
   proof_vault.py        verified-claims store — the CMO may only cite what's on file
   scoreboard.py         recorded real outcomes — the CMO's picks learn from results

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import adapters as adapters_mod
 from . import context as context_mod
-from . import gate, memory_log as memory_mod, proof_vault, scoreboard as scoreboard_mod, squaresup_agents
+from . import gate, memory_box as memory_box_mod, memory_log as memory_mod, proof_vault, scoreboard as scoreboard_mod, squaresup_agents
 from .agents import CEO, all_departments
 from .llm import LLM, HttpLLM, LLMError, StubLLM, get_default_llm
 from .state import State
@@ -70,6 +70,7 @@ def run_squaresup_day(
     now: int | None = None,
     vault: proof_vault.ProofVault | None = None,
     board: scoreboard_mod.Scoreboard | None = None,
+    memory: memory_box_mod.CompanyMemory | None = None,
 ) -> dict:
     """One real SquaresUp day: monitor → flag → draft → queue → brief.
 
@@ -77,6 +78,12 @@ def run_squaresup_day(
     adapters passed, the live connector adapters are built. A configured
     real LLM that fails its probe falls back to the stub — and the brief
     says so; drafts are never silently fake.
+
+    Memory (optional): a :class:`~company_os.memory_box.CompanyMemory`
+    seeds the Proof Vault into the semantic store, precedes every
+    executive prompt with a budgeted context pack, writes the run's
+    facts and episodes, and consolidates at the end. It informs prompts
+    only — the approval gate's flow is exactly as without it.
     """
     now = int(now if now is not None else time.time())
     if llm is None:
@@ -94,6 +101,11 @@ def run_squaresup_day(
     fb = fb or adapters_mod.FacebookAdapter()
     d1 = d1 or adapters_mod.D1Adapter()
     gmail = gmail or adapters_mod.GmailAdapter()
+
+    if memory is not None:
+        vault_for_seed = vault if vault is not None else proof_vault.load_default()
+        memory.seed_vault(vault_for_seed)
+        llm = memory.wrap_llm(llm)
 
     state.data["day"] += 1
     day = state.data["day"]
@@ -119,6 +131,7 @@ def run_squaresup_day(
     proposed.extend(squaresup_agents.cro_work(state, llm, new_observations))
     proposed.extend(squaresup_agents.coo_work(state, llm, new_observations))
     proposed.extend(squaresup_agents.cfo_work(state, new_observations))
+    proposed.extend(squaresup_agents.engineer_work(state, new_observations))
 
     state.data["coverage"][str(day)] = {
         "page_inbox": "not covered",
@@ -134,7 +147,7 @@ def run_squaresup_day(
         f"{len(proposed)} proposal(s) queued; draft engine: {llm_label}.",
         day=day,
     )
-    return {
+    result = {
         "day": day,
         "goals": goals,
         "proposed": proposed,
@@ -142,6 +155,12 @@ def run_squaresup_day(
         "adapter_errors": adapter_errors,
         "llm": llm_label,
     }
+    if memory is not None:
+        result["memory"] = memory.sync_run(
+            day=day, goals=goals, proposed=proposed,
+            new_observations=new_observations, llm_label=llm_label,
+        )
+    return result
 
 
 def execute_approved(state: State, memory: memory_mod.MemoryLog | None = None) -> list[dict]:
