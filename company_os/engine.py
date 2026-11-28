@@ -12,23 +12,52 @@ log; nothing posts or sends.
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 from . import adapters as adapters_mod
-from . import gate, proof_vault, scoreboard as scoreboard_mod, squaresup_agents
+from . import context as context_mod
+from . import gate, memory_log as memory_mod, proof_vault, scoreboard as scoreboard_mod, squaresup_agents
 from .agents import CEO, all_departments
 from .llm import LLM, HttpLLM, LLMError, StubLLM, get_default_llm
 from .state import State
 
 
-def run_day(state: State, llm: LLM | None = None) -> dict:
-    """Advance one day. Returns a summary; executes NOTHING on its own."""
+def _memory_for(state: State, memory: memory_mod.MemoryLog | None) -> memory_mod.MemoryLog:
+    """The run's memory log: explicit if passed, else a sibling of the state file."""
+    if memory is not None:
+        return memory
+    return memory_mod.MemoryLog(Path(state.path).with_name("memory.jsonl"))
+
+
+def run_day(
+    state: State,
+    llm: LLM | None = None,
+    context: context_mod.BusinessContext | None = None,
+    memory: memory_mod.MemoryLog | None = None,
+) -> dict:
+    """Advance one day. Returns a summary; executes NOTHING on its own.
+
+    Piece 1 (context): when the owner has filled in the context folder,
+    every prompt the departments send is preceded by the business context —
+    agents read it first, by construction. Piece 3 (memory): the day's run
+    is appended to the company memory log.
+    """
     llm = llm or StubLLM()
+    context = context if context is not None else context_mod.load_default()
+    llm = context_mod.wrap_llm(llm, context)
     state.data["day"] += 1
     goals = CEO(llm).set_goals(state)
     proposed = []
     for dept in all_departments(llm):
         proposed.extend(dept.work(state))
     state.save()
+    memory = _memory_for(state, memory)
+    memory.record(
+        "day_run",
+        f"Day {state.data['day']} (demo): {len(proposed)} proposal(s) queued for approval; "
+        f"context {'loaded' if context.is_configured else 'not filled in'}.",
+        day=state.data["day"],
+    )
     return {"day": state.data["day"], "goals": goals, "proposed": proposed}
 
 
@@ -99,6 +128,12 @@ def run_squaresup_day(
         "new_observations": len(new_observations),
     }
     state.save()
+    _memory_for(state, None).record(
+        "day_run",
+        f"Day {day} (SquaresUp): {len(new_observations)} new real observation(s), "
+        f"{len(proposed)} proposal(s) queued; draft engine: {llm_label}.",
+        day=day,
+    )
     return {
         "day": day,
         "goals": goals,
@@ -109,8 +144,16 @@ def run_squaresup_day(
     }
 
 
-def execute_approved(state: State) -> list[dict]:
+def execute_approved(state: State, memory: memory_mod.MemoryLog | None = None) -> list[dict]:
     """Execute everything a human has approved. The only way work goes live."""
     done = [gate.execute(state, a["id"]) for a in state.actions_with_status("approved")]
     state.save()
+    if done:
+        memory = _memory_for(state, memory)
+        for entry in done:
+            memory.record(
+                "execution",
+                f"Executed after owner approval: {entry['title']} [{entry['action_id']}]",
+                day=entry["day"],
+            )
     return done

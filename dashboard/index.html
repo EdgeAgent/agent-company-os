@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company OS — Business Dashboard</title>
+<style>
+:root{
+  --navy:#0b1f3a; --navy2:#132c52; --gold:#c9a227; --gold2:#e7c65a;
+  --ink:#1c2432; --muted:#5b6575; --paper:#f6f3ec; --card:#ffffff;
+  --line:#ddd5c2; --red:#a83a32; --green:#2e6b46;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--paper);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+  padding:28px 36px 22px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:30px;letter-spacing:.5px}
+header h1 .gold{color:var(--gold2)}
+header .sub{margin-top:6px;color:#c8d2e2;font-size:14px}
+main{max-width:1360px;margin:0 auto;padding:24px 28px 36px}
+h2{font-size:19px;margin:26px 0 12px;color:var(--navy);
+  border-bottom:2px solid var(--gold);padding-bottom:5px}
+h2:first-child{margin-top:0}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.cols{display:grid;grid-template-columns:1.9fr 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;box-shadow:0 1px 3px rgba(11,31,58,.08)}
+.exec .role{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:1.5px}
+.exec .name{font-size:18px;font-weight:700;color:var(--navy);margin:2px 0 4px}
+.exec .voice{font-size:12.5px;color:var(--muted);min-height:48px}
+.exec .status{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px}
+.exec .status b{color:var(--navy)}
+.num{font-size:26px;font-weight:800;color:var(--navy)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+ul{margin:6px 0;padding-left:18px}
+li{margin:4px 0;font-size:13.5px}
+.empty{color:var(--muted);font-style:italic;font-size:13.5px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:8px;
+  background:var(--navy);color:#fff;vertical-align:middle}
+.tag.gold{background:var(--gold);color:var(--navy)}
+.tag.red{background:var(--red)}
+.tag.green{background:var(--green)}
+.brief h3{color:var(--navy);margin:16px 0 6px;font-size:16px}
+.brief h4{color:var(--navy);margin:14px 0 5px;font-size:14.5px}
+.brief p{font-size:13.5px;margin:5px 0}
+.brief li{font-size:13.5px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 20px 26px}
+code{background:#efe9d8;padding:0 4px;border-radius:3px;font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>COMPANY <span class="gold">OS</span> — BUSINESS DASHBOARD</h1>
+  <div class="sub">Business in a Box: C-Suite · Day 0 · Generated 2026-11-28 14:47 · Agents propose. You approve. Nothing on this page was invented — empty means empty.</div>
+</header>
+<main>
+  <h2>The C-Suite</h2>
+  <div class="grid5"><div class="card exec"><div class="role">CEO</div><div class="name">Atlas Reed</div><div class="voice">Calm operator. Sets the week&#x27;s two priorities and says no to everything else.</div><div class="status"><b>No weekly goals set yet</b><br>Run a day and Atlas sets the week&#x27;s two priorities.</div></div><div class="card exec"><div class="role">CMO</div><div class="name">Maya Brooks</div><div class="voice">Direct-response marketer in the Hormozi school: make good offers, give value first, no hype the product can&#x27;t cash.</div><div class="status"><b>Nothing queued yet</b><br>No proposals on the books.</div></div><div class="card exec"><div class="role">CRO</div><div class="name">Derek Kane</div><div class="voice">Value-first seller. Every touch gives before it asks; follows up like a professional, not a pest.</div><div class="status"><b>Nothing queued yet</b><br>No proposals on the books.</div></div><div class="card exec"><div class="role">COO</div><div class="name">Priya Nair</div><div class="voice">Systems thinker with a support heart: replies that solve the problem in one message and log the fix.</div><div class="status"><b>Nothing queued yet</b><br>No proposals on the books.</div></div><div class="card exec"><div class="role">CFO</div><div class="name">Tom Okafor</div><div class="voice">Plain-numbers finance: cash in, cash out, anomalies flagged the day they appear.</div><div class="status"><b>Nothing queued yet</b><br>No proposals on the books.</div></div></div>
+
+  <h2>The Approval Gate</h2>
+  <div class="grid3"><div class="card"><h3>⏳ Waiting for your yes (0)</h3><p class="empty">Queue is clear — nothing is waiting on you.</p></div><div class="card"><h3>✅ Approved (0)</h3><p class="empty">Nothing approved yet.</p><p class="empty">0 of these have executed (audit-logged).</p></div><div class="card"><h3>🛑 Rejected (0)</h3><p class="empty">Nothing rejected.</p><p class="empty">Rejected work is dead — it can never execute.</p></div></div>
+
+  <div class="cols">
+    <div>
+      <h2>Today's Morning Brief</h2>
+      <div class="card brief"><h3>Morning Brief — Day 0</h3>
+<p><em>Business context: not filled in yet — agents are drafting from demo assumptions. Fill in the context/ folder to ground them in your business.</em></p>
+<h3>This week&#x27;s goals (set by the CEO agent)</h3>
+<ul>
+<li>(none set yet — run a day)</li>
+</ul>
+<h3>What came in</h3>
+<ul>
+<li>Payments received: $0 across 0 payment(s) (demo data)</li>
+<li>Invoices sent: $0</li>
+</ul>
+<h3>What went out (approved by you)</h3>
+<ul>
+<li>Nothing yet — approvals execute here.</li>
+</ul>
+<h3>What needs your yes (0)</h3>
+<ul>
+<li>Queue is clear.</li>
+</ul>
+<h3>Scoreboard — what Maya has learned</h3>
+<ul>
+<li>No results recorded yet — Maya is drafting unweighted. Record a published post&#x27;s real numbers with <code>python -m company_os record-outcome</code> and she starts learning.</li>
+</ul>
+<h3>Memory — what the company remembers</h3>
+<ul>
+<li>Memory log is empty — nothing recorded yet. Runs and executions land here as they happen.</li>
+</ul>
+<h3>Coverage — what is actually being watched</h3>
+<ul>
+<li>Page inbox: not covered — Page DMs can&#x27;t be read through any connected tool; check Meta Business Suite for Page messages. (hello@squaresup.ca email IS covered — it lands in Gmail.)</li>
+</ul>
+<p><em>Approve with: <code>python -m company_os approve &lt;id&gt;</code> (or <code>--all</code>). Nothing on this page went live without your yes.</em></p></div>
+    </div>
+    <div>
+      <h2>Scoreboard — what Maya has learned</h2>
+      <div class="card"><p class="empty">No outcomes recorded yet — nothing here is estimated. Record a published post's real numbers with <code>python -m company_os record-outcome</code> and Maya starts learning.</p></div>
+      <h2>Proof Vault — claims Maya may cite</h2>
+      <div class="card"><p>Seeded verified claims (no vault file saved yet): <strong>7</strong></p><ul><li>Your first scope is free — no account, no card. <span class="empty">(verified 2026-11-28)</span></li><li>$79 CAD/month flat. Unlimited roofs. <span class="empty">(verified 2026-11-28)</span></li><li>Checked a second way on 621 real roofs in London, Ontario — roof size typically within 3.6%, pitch typically within 0.6°. <span class="empty">(verified 2026-11-28)</span></li><li>Wrong past the line? The remedy pays — it&#x27;s in writing, on the site. <span class="empty">(verified 2026-11-28)</span></li><li>The Verified-Squares Guarantee: if SquaresUp&#x27;s starting satellite measurement is wrong past the line, SquaresUp makes it right — the written remedy, as published on squaresup.ca. <span class="empty">(verified 2026-11-28)</span></li><li>Demo roof, full itemized quote: $8,519.01. <span class="empty">(verified 2026-11-28)</span></li><li>Scope your first roof free at squaresup.ca <span class="empty">(verified 2026-11-28)</span></li></ul></div>
+      <h2>SquaresUp Programme — real numbers</h2>
+      <div class="card"><div class="stat-grid"><div class="stat"><div class="num">0</div><div class="label">SquaresUp users (D1 signups)</div></div><div class="stat"><div class="num">0</div><div class="label">Payment claims awaiting confirmation</div></div><div class="stat"><div class="num">0</div><div class="label">Page comments</div></div><div class="stat"><div class="num">0</div><div class="label">Group comments</div></div><div class="stat"><div class="num">0</div><div class="label">Posts with comments</div></div><div class="stat"><div class="num">0</div><div class="label">Trials expiring (3 days)</div></div><div class="stat"><div class="num">0</div><div class="label">Trials expired</div></div><div class="stat"><div class="num">0</div><div class="label">Support emails (hello@squaresup.ca)</div></div></div><p class="empty">No adapter observations recorded yet — run <code>python -m company_os run-squaresup</code> to collect from Facebook, D1 and Gmail. Zeros above mean &ldquo;nothing recorded&rdquo;, never an estimate.</p><p class="empty">Page inbox: not covered — Page DMs can't be read through any connected tool; check Meta Business Suite.</p></div>
+    </div>
+  </div>
+</main>
+<footer>Generated from the Company's real state by <code>python -m company_os dashboard</code>. The gate is the only execution path — this page executes nothing.</footer>
+</body>
+</html>

@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
+from . import context as context_mod
+from . import memory_log as memory_mod
 from . import scoreboard as scoreboard_mod
 from .state import State
 
 
-def render_brief(state: State, board: scoreboard_mod.Scoreboard | None = None) -> str:
+def render_brief(
+    state: State,
+    board: scoreboard_mod.Scoreboard | None = None,
+    context: context_mod.BusinessContext | None = None,
+    memory: memory_mod.MemoryLog | None = None,
+) -> str:
     data = state.data
     day = data["day"]
     lines = [f"# Morning Brief — Day {day}", ""]
+
+    context = context if context is not None else context_mod.load_default()
+    lines.append(f"_{context.summary_line()}_")
+    lines.append("")
 
     goals = data["goals"][-2:] if data["goals"] else []
     lines.append("## This week's goals (set by the CEO agent)")
@@ -64,6 +75,15 @@ def render_brief(state: State, board: scoreboard_mod.Scoreboard | None = None) -
             f"{top['comments']} comments, {top['replies']} replies, {top['signups']} signups, {top['sales']} sales."
         )
         lines.append(f"- Learned: {board.learned_line()}")
+    lines.append("")
+
+    memory = memory if memory is not None else memory_mod.MemoryLog.for_state(state.path)
+    lines.append("## Memory — what the company remembers")
+    recent = memory.recent(3)
+    if not recent:
+        lines.append("- Memory log is empty — nothing recorded yet. Runs and executions land here as they happen.")
+    else:
+        lines += [f"- [day {e['day']}] {e['text']}" for e in recent]
     lines.append("")
 
     coverage = (data.get("coverage") or {}).get(str(day), {})
