@@ -7,7 +7,7 @@
 <img align="right" src="assets/icon.png" alt="Agent Company OS icon" width="110">
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Tests](https://img.shields.io/badge/tests-26%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen)
 ![Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-green)
 ![Approval Gate](https://img.shields.io/badge/approval%20gate-enforced%20in%20code-red)
 ![Status](https://img.shields.io/badge/status-demo%20mode-orange)
@@ -91,7 +91,7 @@ pip install pytest
 python3 -m pytest
 ```
 
-26 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all five charters load; a persona's sign-off shapes its department's drafts), the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim), and the SquaresUp wiring (adapter parsers, protected-fact checks on CMO drafts, guarantee discipline, full-day queue integration, observation dedupe, and the brief's coverage line).
+36 tests: the approval gate (unapproved/rejected actions never execute, no double-execution, `run-day` proposes but executes nothing), the brief generator (all three sections, queue counts, clearing after approval), the personas (all five charters load; a persona's sign-off shapes its department's drafts), the Hormozi engine (scored offer stacks; the guarantee builder refuses an invented refund claim), the SquaresUp wiring (adapter parsers, protected-fact checks on CMO drafts, guarantee discipline, full-day queue integration, observation dedupe, and the brief's coverage line), and the CMO upgrades (the Proof Vault rejects uncited claims and invented guarantee language before queueing; the Scoreboard's empty state stays honest and recorded outcomes change Maya's angle and hook picks).
 
 ## The C-Suite (personas)
 
@@ -117,6 +117,13 @@ The marketing mechanics from *$100M Offers* and *$100M Leads*, implemented as re
 
 Everything the engine produces is a draft for the approval queue. It proposes; the gate decides.
 
+## The CMO, upgraded — Proof Vault + Scoreboard
+
+Two upgrades make Maya Brooks a CMO instead of a draft machine. Both run inside the SquaresUp programme today, and both are enforced in code, not promised in a caption:
+
+- **The Proof Vault (`company_os/proof_vault.py`) — Maya can only cite verified claims.** Every factual claim she may use lives in a verified-claims store: the exact claim text, the values it backs, a source note, and the date it was verified — seeded with SquaresUp's real facts (the free first scope, $79 CAD/month flat, the 621-roof London benchmark, the written remedy, the demo total, the CTA). Her daily post is post-checked against the vault: a draft asserting a number, price, or guarantee that no vault entry backs is **rejected before it reaches the approval queue**, and the rejection lands in the morning brief — the same failure path as a banned phrase. The guarantee builder already refused to invent guarantees; the vault extends that refusal to every claim she makes. The check is deterministic (token extraction + set membership) — no LLM judgement inside the gate.
+- **The Scoreboard (`company_os/scoreboard.py`) — Maya learns from what actually happened.** Real outcomes for published posts (comments, replies, signups, sales) are recorded by the owner with `record-outcome`; Maya's next draft reads them back — angles and hooks with proven results are weighted up in her picks, and every draft states how the scoreboard shaped it. The morning brief gains a Scoreboard section: the top performer so far, and one line on what she learned. Empty state stays honest: with nothing recorded, the brief says so and she drafts unweighted. No metric is ever invented, estimated, or back-filled.
+
 ## What's real vs stubbed — honestly
 
 | Piece | Status |
@@ -124,6 +131,8 @@ Everything the engine produces is a draft for the approval queue. It proposes; t
 | Approval gate, queue, audit log | **Real.** Enforced in code, covered by tests. |
 | Personas (5 charters, voice framing) | **Real.** Loaded from `personas.py`; sign-offs shape every proposal. |
 | Hormozi engine (value equation, offer builder, guarantee builder, lead magnets, hooks) | **Real logic**, running on demo inputs. The guarantee refusal is enforced and tested. |
+| Proof Vault (verified-claims store + draft enforcement) | **Real.** Seeded with SquaresUp's verified facts; uncited claims are rejected before queueing, tested. |
+| Scoreboard (recorded outcomes → CMO weighting + brief section) | **Real.** Empty until the owner records real results — it never fabricates a metric. |
 | CEO goal-setting, department workflows | **Real logic**, running on deterministic demo data (sample leads, tickets, clients — all fake and labelled). |
 | Morning brief | **Real.** Rendered from live state every time. |
 | The "LLM" | **Stub.** `company_os/llm.py` ships `StubLLM`, which returns clearly-marked `[DEMO DRAFT]` template text offline. |
@@ -157,11 +166,13 @@ assets/
   icon.png              logo mark (1024x1024)
   social-preview.png    GitHub social preview image (1280x640)
 company_os/
-  __main__.py           CLI: run-day / approvals / approve / reject / execute / brief
+  __main__.py           CLI: run-day / run-squaresup / record-outcome / approvals / approve / reject / execute / brief
   engine.py             the simulated day (the daily SOP) + execute-approved
   agents.py             CEO + CMO / CRO / COO / CFO
   personas.py           the five C-suite personas (name, voice, charter)
   hormozi.py            value equation, offer builder, guarantee builder, lead magnets, hooks
+  proof_vault.py        verified-claims store — the CMO may only cite what's on file
+  scoreboard.py         recorded real outcomes — the CMO's picks learn from results
   gate.py               THE approval gate — the only execution path
   brief.py              morning one-page brief renderer
   state.py              single-file JSON state store
@@ -176,6 +187,7 @@ tests/
   test_brief.py           brief generator tests
   test_personas_hormozi.py  persona + Hormozi engine tests
   test_squaresup.py       SquaresUp wiring tests
+  test_cmo_upgrades.py    Proof Vault + Scoreboard tests
 ```
 
 ## License

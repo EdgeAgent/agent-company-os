@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from . import scoreboard as scoreboard_mod
 from .state import State
 
 
-def render_brief(state: State) -> str:
+def render_brief(state: State, board: scoreboard_mod.Scoreboard | None = None) -> str:
     data = state.data
     day = data["day"]
     lines = [f"# Morning Brief — Day {day}", ""]
@@ -46,6 +47,23 @@ def render_brief(state: State) -> str:
     pending = state.actions_with_status("pending")
     lines.append(f"## What needs your yes ({len(pending)})")
     lines += [f"- [{a['id']}] ({a['department']}) {a['title']}" for a in pending] or ["- Queue is clear."]
+    lines.append("")
+
+    board = board if board is not None else scoreboard_mod.load_default()
+    lines.append("## Scoreboard — what Maya has learned")
+    top = board.top_performer()
+    if top is None:
+        lines.append(
+            "- No results recorded yet — Maya is drafting unweighted. "
+            "Record a published post's real numbers with "
+            "`python -m company_os record-outcome` and she starts learning."
+        )
+    else:
+        lines.append(
+            f"- Top performer: [{top['post_id']}] \"{top['hook']}\" ({top['angle']} angle, {top['date']}) — "
+            f"{top['comments']} comments, {top['replies']} replies, {top['signups']} signups, {top['sales']} sales."
+        )
+        lines.append(f"- Learned: {board.learned_line()}")
     lines.append("")
 
     coverage = (data.get("coverage") or {}).get(str(day), {})

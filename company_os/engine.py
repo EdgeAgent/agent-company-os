@@ -14,7 +14,7 @@ from __future__ import annotations
 import time
 
 from . import adapters as adapters_mod
-from . import gate, squaresup_agents
+from . import gate, proof_vault, scoreboard as scoreboard_mod, squaresup_agents
 from .agents import CEO, all_departments
 from .llm import LLM, HttpLLM, LLMError, StubLLM, get_default_llm
 from .state import State
@@ -39,6 +39,8 @@ def run_squaresup_day(
     d1=None,
     gmail=None,
     now: int | None = None,
+    vault: proof_vault.ProofVault | None = None,
+    board: scoreboard_mod.Scoreboard | None = None,
 ) -> dict:
     """One real SquaresUp day: monitor → flag → draft → queue → brief.
 
@@ -77,9 +79,12 @@ def run_squaresup_day(
             new_observations.append(obs)
             seen.add(obs["key"])
 
+    vault = vault if vault is not None else proof_vault.load_default()
+    board = board if board is not None else scoreboard_mod.load_default()
+
     goals = squaresup_agents.ceo_goals(state, state.data["observations"])
     proposed = []
-    post = squaresup_agents.cmo_daily_post(state, llm, llm_label)
+    post = squaresup_agents.cmo_daily_post(state, llm, llm_label, vault=vault, board=board)
     if post is not None:
         proposed.append(post)
     proposed.extend(squaresup_agents.cro_work(state, llm, new_observations))

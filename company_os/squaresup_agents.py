@@ -10,6 +10,12 @@ discipline:
   draft that drops a required fact or picks up a banned phrase (the
   unapproved remedy tolerance numbers, an invented guarantee) is NOT
   queued — the failure is recorded as an observation for the brief.
+- The same post-check also runs the Proof Vault
+  (:mod:`company_os.proof_vault`): any number, price, or guarantee claim
+  Maya makes that no verified vault claim backs is rejected on the same
+  path. And her angle/hook picks read the Scoreboard
+  (:mod:`company_os.scoreboard`) — proven angles and hooks are weighted
+  up; with nothing recorded she drafts unweighted and the draft says so.
 - CFO never treats a D1 payment claim as proof of payment. It flags the
   claim for Kevin's PayPal confirmation; activation stays Kevin's hands.
 - Execution is untouched: approved items still only write the audit log
@@ -20,7 +26,7 @@ from __future__ import annotations
 
 import datetime as _dt
 
-from . import gate, hormozi, squaresup
+from . import gate, hormozi, proof_vault, scoreboard as scoreboard_mod, squaresup
 from .llm import LLM
 from .personas import get_persona
 from .state import State
@@ -36,8 +42,18 @@ QUESTION_HINTS = ["?", "how do", "how does", "can it", "does it", "what if", "wo
 # Fact check
 # ---------------------------------------------------------------------------
 
-def check_draft(text: str, *, required: list[str] | None = None) -> list[str]:
-    """Return the list of fact problems with a draft (empty = clean)."""
+def check_draft(
+    text: str,
+    *,
+    required: list[str] | None = None,
+    vault: proof_vault.ProofVault | None = None,
+) -> list[str]:
+    """Return the list of fact problems with a draft (empty = clean).
+
+    Three deterministic checks, no LLM judgement: banned phrases, required
+    facts present, and — when a Proof Vault is given — every numeric or
+    guarantee claim in the draft backed by a verified vault entry.
+    """
     problems = []
     lowered = text.lower()
     for phrase in squaresup.BANNED_DRAFT_PHRASES:
@@ -46,6 +62,8 @@ def check_draft(text: str, *, required: list[str] | None = None) -> list[str]:
     for marker in required or []:
         if marker.lower() not in lowered:
             problems.append(f"required fact missing: '{marker}'")
+    if vault is not None:
+        problems.extend(vault.uncited_problems(text))
     return problems
 
 
@@ -92,22 +110,48 @@ def ceo_goals(state: State, observations: list[dict]) -> list[dict]:
 # CMO — the one daily post, facts verbatim, checked before queueing
 # ---------------------------------------------------------------------------
 
-def cmo_daily_post(state: State, llm: LLM, llm_label: str) -> dict | None:
+def _choose_angle(day: int, board: scoreboard_mod.Scoreboard) -> str:
+    """Today's angle: the rotation pick, unless the Scoreboard says another
+    angle has proven results — then the proven angle goes first. Ties (and
+    an empty scoreboard) fall back to rotation order, so an unweighted day
+    drafts exactly as before."""
+    rotation = squaresup.ANGLE_ROTATION
+    start = (day - 1) % len(rotation)
+    ordered = [rotation[(start + i) % len(rotation)] for i in range(len(rotation))]
+    weights = board.angle_weights()
+    return max(ordered, key=lambda a: (weights.get(a, 0), -ordered.index(a)))
+
+
+def _choose_hook(hooks: list[str], board: scoreboard_mod.Scoreboard) -> str:
+    """The lead hook: the one with the best recorded results, else the first."""
+    return max(hooks, key=lambda h: (board.hook_weight(h), -hooks.index(h)))
+
+
+def cmo_daily_post(
+    state: State,
+    llm: LLM,
+    llm_label: str,
+    vault: proof_vault.ProofVault | None = None,
+    board: scoreboard_mod.Scoreboard | None = None,
+) -> dict | None:
     day = state.data["day"]
-    angle = squaresup.ANGLE_ROTATION[(day - 1) % len(squaresup.ANGLE_ROTATION)]
+    vault = vault if vault is not None else proof_vault.load_default()
+    board = board if board is not None else scoreboard_mod.load_default()
+    angle = _choose_angle(day, board)
     hooks = hormozi.generate_hooks(
         product="SquaresUp", audience="roofers",
         pain="paying per-roof fees for every measurement",
         outcome="every roof measured for one flat monthly price",
     )
+    hook = _choose_hook(hooks, board)
     prompt = (
         f"Write the body (2-3 short paragraphs, plain roofer language, no hype) of today's "
         f"SquaresUp Facebook post. Angle: {angle}. Brief: {squaresup.ANGLE_BRIEFS[angle]}\n"
         f"Use ONLY these facts, exactly as written:\n{squaresup.FACTS_BLOCK}"
     )
     body = llm.complete(prompt)
-    post_text = "\n\n".join([hooks[0], body, squaresup.FACTS_BLOCK])  # facts block ends with the CTA
-    problems = check_draft(post_text, required=squaresup.REQUIRED_POST_MARKERS)
+    post_text = "\n\n".join([hook, body, squaresup.FACTS_BLOCK])  # facts block ends with the CTA
+    problems = check_draft(post_text, required=squaresup.REQUIRED_POST_MARKERS, vault=vault)
     if problems:
         state.data["observations"].append(
             {
@@ -125,7 +169,9 @@ def cmo_daily_post(state: State, llm: LLM, llm_label: str) -> dict | None:
         return None
     detail = (
         f"{post_text}\n\n"
-        f"[Draft engine: {llm_label}. Facts block injected verbatim and post-checked — clean. "
+        f"[Draft engine: {llm_label}. Facts block injected verbatim and post-checked — clean, "
+        "including the Proof Vault: every claim in this draft is backed by a verified vault entry. "
+        f"{board.drafting_note()} "
         "Approving this in Phase 1 only logs it; posting stays manual until Phase 2.]"
     )
     return _propose(state, "CMO", "post", f"SquaresUp daily post — {angle} angle (day {day})", detail)
